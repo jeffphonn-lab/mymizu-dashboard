@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyMizu — Dashboard 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Calistoga&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #F8FAFC;
+  --fg: #0F172A;
+  --muted: #F1F5F9;
+  --muted-fg: #64748B;
+  --accent: #0052FF;
+  --accent-2: #4D7CFF;
+  --border: #E2E8F0;
+  --card: #FFFFFF;
+  --teal: #0d7a5e;
+  --teal-bg: #e2f4ee;
+  --grad: linear-gradient(135deg, #0052FF, #4D7CFF);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-acc: 0 4px 14px rgba(0,82,255,0.22);
+  --shadow-acc-lg: 0 8px 24px rgba(0,82,255,0.28);
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #0F172A;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 24px 60px;
+  gap: 14px;
+  position: relative;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none; z-index: 0;
+}
+
+.brand { font-family:'Calistoga',serif; font-size:20px; color:rgba(255,255,255,0.85); position:relative; z-index:1; }
+.brand span { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+/* ── PHONE ── */
+.phone {
+  width: 375px;
+  background: var(--bg);
+  border-radius: 48px;
+  overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05), var(--shadow-acc-lg);
+  position: relative; z-index: 1; flex-shrink: 0;
+}
+.notch-area { height:44px; background:var(--card); display:flex; align-items:flex-end; justify-content:center; }
+.notch-pill { width:126px; height:34px; background:var(--fg); border-radius:0 0 22px 22px; }
+.screen { height:780px; overflow-y:auto; overflow-x:hidden; background:var(--bg); scrollbar-width:none; }
+.screen::-webkit-scrollbar { display:none; }
+
+/* ── STATUS ── */
+.status { background:var(--card); padding:8px 22px 0; display:flex; justify-content:space-between; align-items:center; }
+.status-t { font-size:13px; font-weight:600; color:var(--fg); }
+.status-r { display:flex; gap:4px; font-size:11px; color:var(--fg); align-items:center; }
+
+/* ── HEADER ── */
+.dash-header { background:var(--card); padding:12px 20px 14px; display:flex; justify-content:space-between; align-items:flex-start; }
+.greeting { font-family:'Calistoga',serif; font-size:22px; color:var(--fg); line-height:1.15; letter-spacing:-0.02em; }
+.header-right { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+.support-btn { background:var(--grad); color:white; font-size:11px; font-weight:600; padding:5px 12px; border-radius:20px; border:none; cursor:pointer; box-shadow:var(--shadow-acc); font-family:'Inter',sans-serif; }
+.header-icons { display:flex; gap:10px; font-size:18px; }
+
+/* ── WATER HERO ── */
+/* ── WATER HERO ── */
+.water-hero { position:relative; height:280px; overflow:hidden; background:#0a2a5e; }
+
+/* Static gradient sky behind water */
+.water-bg-sky {
+  position:absolute; inset:0;
+  background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 35%, #0369a1 60%, #075985 100%);
+}
+
+/* Animated water fill — rises from bottom */
+.water-fill {
+  position:absolute;
+  bottom:0; left:-10%; right:-10%;
+  height:55%;
+  background: linear-gradient(180deg,
+    rgba(6,182,212,0.85) 0%,
+    rgba(14,165,233,0.9) 30%,
+    rgba(3,105,161,0.95) 100%);
+  border-radius:50% 50% 0 0 / 20px 20px 0 0;
+  animation: waterRise 3s ease-out forwards, waterSway 6s ease-in-out 3s infinite;
+}
+@keyframes waterRise {
+  0%   { height:0%; border-radius:50% 50% 0 0 / 30px 30px 0 0; }
+  60%  { height:60%; border-radius:55% 45% 0 0 / 25px 20px 0 0; }
+  80%  { height:52%; }
+  100% { height:55%; border-radius:50% 50% 0 0 / 20px 20px 0 0; }
+}
+@keyframes waterSway {
+  0%,100% { border-radius:50% 50% 0 0 / 20px 20px 0 0; transform:translateX(0); }
+  25%      { border-radius:55% 45% 0 0 / 18px 22px 0 0; transform:translateX(12px); }
+  75%      { border-radius:45% 55% 0 0 / 22px 18px 0 0; transform:translateX(-12px); }
+}
+
+/* Inner wave shimmer on water surface */
+.water-shimmer {
+  position:absolute;
+  bottom:55%; left:-20%; right:-20%;
+  height:30px;
+  background: radial-gradient(ellipse 60% 40% at 50% 50%, rgba(255,255,255,0.18) 0%, transparent 70%);
+  animation: shimmerMove 3s ease-in-out infinite;
+}
+@keyframes shimmerMove {
+  0%,100% { transform:translateX(0) scaleX(1); opacity:0.6; }
+  50%      { transform:translateX(30px) scaleX(1.1); opacity:1; }
+}
+
+/* Bubbles rising through water */
+.bubble { position:absolute; border-radius:50%; background:rgba(255,255,255,0.25); border:1px solid rgba(255,255,255,0.4); animation:bubbleRise linear infinite; }
+@keyframes bubbleRise { 0%{transform:translateY(0) scale(1);opacity:0.7} 100%{transform:translateY(-280px) scale(0.2);opacity:0} }
+
+/* Ripple effect on water surface */
+.ripple {
+  position:absolute;
+  border-radius:50%;
+  border:1.5px solid rgba(255,255,255,0.3);
+  animation:rippleOut 3s ease-out infinite;
+}
+@keyframes rippleOut {
+  0%   { transform:scale(0); opacity:0.8; }
+  100% { transform:scale(3); opacity:0; }
+}
+
+/* Drop animation falling into water — upper right */
+.water-drop {
+  position:absolute;
+  width:8px; height:12px;
+  background:rgba(255,255,255,0.7);
+  border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  top:5%; right:14%; 
+  animation:dropFall 3s ease-in infinite;
+  opacity:0;
+}
+@keyframes dropFall {
+  0%   { top:5%; opacity:0; transform:scaleY(1); }
+  10%  { opacity:1; }
+  45%  { top:42%; opacity:1; transform:scaleY(1.2); }
+  50%  { top:43%; opacity:0; transform:scaleY(0.3); }
+  100% { top:43%; opacity:0; }
+}
+
+/* ── HERO CONTENT — centered ── */
+.hero-content-center {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:20px 20px 16px;
+  text-align:center;
+}
+
+/* Summary label at top */
+.hero-summary-label {
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px; font-weight:500;
+  color:rgba(255,255,255,0.65);
+  letter-spacing:0.12em; text-transform:uppercase;
+  margin-bottom:3px;
+}
+.hero-summary-sub {
+  font-size:10px;
+  color:rgba(255,255,255,0.55);
+  margin-bottom:16px;
+  line-height:1.5;
+  max-width:280px;
+}
+
+/* Stats row — centered, no card borders */
+.hero-stats {
+  display:flex; gap:0;
+  width:100%;
+  justify-content:center;
+  align-items:flex-start;
+}
+.hero-stat {
+  flex:1;
+  display:flex; flex-direction:column; align-items:center;
+  padding:0 6px;
+  border-right:1px solid rgba(255,255,255,0.2);
+  position:relative;
+}
+.hero-stat:last-child { border-right:none; }
+
+/* number + unit on same line */
+.hero-stat-inline { display:flex; align-items:baseline; gap:4px; justify-content:center; }
+.hero-stat-num {
+  font-family:'Calistoga',serif;
+  font-size:24px; color:white; line-height:1; flex-shrink:0;
+}
+.hero-stat-unit { font-size:11px; color:rgba(255,255,255,0.7); font-weight:500; }
+.hero-stat-name {
+  font-size:10px; color:rgba(255,255,255,0.75);
+  font-weight:500; margin-top:3px; text-align:center; line-height:1.3;
+}
+.hero-stat-desc {
+  font-size:9px; color:rgba(255,255,255,0.5);
+  margin-top:2px; text-align:center; line-height:1.3;
+}
+
+/* question mark — small, non-intrusive */
+.hero-qmark {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:13px; height:13px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.2);
+  border:1px solid rgba(255,255,255,0.35);
+  font-size:8px; font-weight:700;
+  color:rgba(255,255,255,0.85);
+  cursor:pointer;
+  margin-top:4px;
+  transition:background 0.15s;
+}
+.hero-qmark:hover { background:rgba(255,255,255,0.35); }
+
+/* tooltip */
+.tooltip-overlay { position:absolute; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(15,23,42,0.5); backdrop-filter:blur(2px); }
+.tooltip-overlay.show { display:flex; }
+.tooltip-box { background:white; border-radius:14px; padding:16px; margin:0 20px; box-shadow:0 20px 40px rgba(0,0,0,0.25); max-width:300px; }
+.tooltip-title { font-family:'Calistoga',serif; font-size:15px; color:var(--fg); margin-bottom:6px; }
+.tooltip-body { font-size:12px; color:var(--muted-fg); line-height:1.6; }
+.tooltip-close { margin-top:12px; width:100%; padding:8px; background:var(--grad); color:white; border:none; border-radius:10px; font-family:'Inter',sans-serif; font-size:12px; font-weight:600; cursor:pointer; }
+
+/* ── SECTION ── */
+.sec { padding:16px 16px 0; }
+
+/* ── TREND SECTION ── */
+.trend-section-title {
+  font-family:'Calistoga',serif;
+  font-size:22px; color:var(--accent);
+  letter-spacing:-0.01em;
+  margin-bottom:4px;
+}
+.trend-section-desc {
+  font-size:12px; color:var(--muted-fg);
+  line-height:1.55;
+  margin-bottom:14px;
+}
+
+/* Content filter — icon grid */
+.content-label {
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px; font-weight:500;
+  color:var(--muted-fg);
+  letter-spacing:0.1em; text-transform:uppercase;
+  margin-bottom:8px;
+}
+.content-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:14px; }
+.content-chip {
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:10px 6px 8px;
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  cursor:pointer;
+  transition:all 0.15s;
+  user-select:none;
+}
+.content-chip:hover { border-color:rgba(0,82,255,0.35); }
+.content-chip.active { background:linear-gradient(135deg,rgba(0,82,255,0.08),rgba(77,124,255,0.04)); border-color:rgba(0,82,255,0.45); }
+.content-chip svg { width:22px; height:22px; }
+.content-chip-lbl { font-size:10px; font-weight:600; color:var(--muted-fg); text-align:center; line-height:1.3; }
+.content-chip.active .content-chip-lbl { color:var(--accent); }
+.content-chip.active svg path, .content-chip.active svg circle, .content-chip.active svg rect, .content-chip.active svg line, .content-chip.active svg ellipse { fill:#0052FF; stroke:#0052FF; }
+.content-chip.active svg path[fill="none"], .content-chip.active svg ellipse[fill="none"] { fill:none; stroke:#0052FF; }
+
+/* Trend card — gradient border */
+.trend-outer { border-radius:18px; background:var(--grad); padding:2px; box-shadow:var(--shadow-acc); }
+.trend-card { background:var(--card); border-radius:16px; padding:14px 14px 10px; }
+
+/* Segmented control at top of chart */
+.seg-control {
+  display:flex;
+  background:var(--muted);
+  border-radius:10px;
+  padding:3px;
+  gap:2px;
+  margin-bottom:12px;
+  border:1px solid var(--border);
+}
+.seg-btn {
+  flex:1; padding:6px 0;
+  border-radius:8px;
+  font-size:11px; font-weight:600;
+  color:var(--muted-fg);
+  background:transparent;
+  border:none;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition:all 0.15s;
+  text-align:center;
+}
+.seg-btn.active {
+  background:var(--card);
+  color:var(--accent);
+  box-shadow:var(--shadow-sm);
+}
+
+/* Average stat — single, centered */
+/* avg stat redesign — value + unit inline, qmark instead of badge */
+.avg-stat {
+  background:var(--muted);
+  border-radius:10px;
+  padding:10px 14px;
+  border:1px solid var(--border);
+  margin-bottom:12px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.avg-stat-left { flex:1; }
+.avg-lbl { font-size:10px; color:var(--muted-fg); font-weight:500; margin-bottom:3px; }
+.avg-inline { display:flex; align-items:baseline; gap:6px; }
+.avg-val { font-family:'Calistoga',serif; font-size:26px; color:var(--fg); line-height:1.1; }
+.avg-unit { font-size:11px; color:var(--muted-fg); font-weight:500; }
+.avg-range {
+  font-size:11px;
+  color: var(--accent);
+  font-weight: 500;
+  margin-top: 3px;
+  font-family: 'Inter', sans-serif;
+}
+.avg-qmark {
+  width:26px; height:26px;
+  border-radius:50%;
+  background:var(--card);
+  border:1.5px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:700;
+  color:var(--accent);
+  cursor:pointer;
+  flex-shrink:0;
+  transition:background 0.15s, box-shadow 0.15s;
+}
+.avg-qmark:hover { background:rgba(0,82,255,0.06); box-shadow:var(--shadow-acc); }
+
+/* chart container — positions scrollable area and sticky y-axis together */
+.chart-container-outer {
+  position: relative;
+  display: flex;
+  flex-direction: row; /* scrollable chart on left, y-axis fixed on right */
+}
+/* sticky y-axis — fixed on right, never scrolls */
+.chart-yaxis-fixed {
+  flex-shrink: 0;
+  width: 46px;
+  height: 160px;
+  position: relative;
+  z-index: 2;
+  background: var(--card);
+}
+#yAxisChart {
+  display: block;
+  width: 46px !important;
+  height: 160px !important;
+}
+/* chart scroll wrapper */
+.chart-scroll-outer {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chart-scroll-outer::-webkit-scrollbar { display: none; }
+.chart-wrap {
+  position: relative;
+  height: 160px;
+  min-width: 100%;
+}
+
+/* press state tooltip on chart */
+.chart-press-tip {
+  position: absolute;
+  background: var(--fg);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  padding: 5px 9px;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+  z-index: 10;
+  transform: translate(-50%, -100%);
+  margin-top: -8px;
+}
+.chart-press-tip::after {
+  content: '';
+  position: absolute;
+  top: 100%; left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: var(--fg);
+}
+.chart-press-tip.visible { opacity: 1; }
+.x-lbl { text-align:center; font-size:10px; color:var(--muted-fg); margin-top:5px; font-weight:500; letter-spacing:0.03em; }
+
+/* ── PREVIEW CARDS ── */
+.preview-card { background:var(--card); border-radius:16px; border:1px solid var(--border); box-shadow:var(--shadow-sm); overflow:hidden; cursor:pointer; transition:box-shadow 0.2s,transform 0.2s; margin-bottom:10px; }
+.preview-card:hover { box-shadow:var(--shadow-md); transform:translateY(-1px); }
+.preview-header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; }
+.preview-header-left { display:flex; align-items:center; gap:12px; }
+.preview-header-icon { width:46px; height:46px; border-radius:12px; background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:var(--shadow-acc); flex-shrink:0; }
+.preview-header-title { font-family:'Calistoga',serif; font-size:20px; color:var(--fg); letter-spacing:-0.01em; }
+.preview-see-all { font-size:13px; font-weight:600; color:var(--accent); background:rgba(0,82,255,0.06); border:1.5px solid rgba(0,82,255,0.2); border-radius:20px; padding:6px 16px; white-space:nowrap; }
+
+/* Milestones card — stats on top, single in-progress below */
+.ms-stat-row { display:flex; gap:8px; padding:0 16px 14px; }
+.ms-stat-chip { flex:1; background:var(--muted); border-radius:12px; padding:14px 12px; text-align:center; border:1px solid var(--border); }
+.ms-stat-num { font-family:'Calistoga',serif; font-size:30px; color:var(--fg); line-height:1; }
+.ms-stat-lbl { font-size:11px; color:var(--muted-fg); margin-top:5px; font-weight:500; }
+
+.ms-inprog-row { display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border-top:1px solid var(--border); }
+.ms-inprog-ico { font-size:24px; flex-shrink:0; margin-top:2px; }
+.ms-inprog-info { flex:1; }
+.ms-inprog-name { font-size:14px; font-weight:700; color:var(--fg); margin-bottom:2px; letter-spacing:-0.01em; }
+.ms-inprog-desc { font-size:12px; color:var(--muted-fg); margin-bottom:9px; }
+.ms-inprog-bar-bg { height:8px; background:var(--border); border-radius:6px; overflow:hidden; margin-bottom:5px; }
+.ms-inprog-bar-fill { height:100%; background:var(--grad); border-radius:6px; }
+.ms-inprog-count { font-size:11px; color:var(--muted-fg); font-weight:500; }
+.ms-inprog-pct { font-family:'Calistoga',serif; font-size:20px; color:var(--accent); font-weight:700; flex-shrink:0; padding-top:18px; }
+
+/* Community Engagement card */
+.comm-preview-body { padding:0 16px 14px; }
+.comm-compare-row { display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+.comm-compare-who { font-size:13px; font-weight:700; min-width:62px; color:var(--muted-fg); }
+.comm-compare-who.you { color:var(--accent); }
+.comm-compare-bar { flex:1; height:10px; background:var(--border); border-radius:6px; overflow:hidden; }
+.comm-compare-fill-you { height:100%; width:76%; background:var(--grad); border-radius:6px; }
+.comm-compare-fill-avg { height:100%; width:40%; background:#CBD5E1; border-radius:6px; }
+.comm-compare-num { font-size:14px; font-weight:700; min-width:22px; text-align:right; color:var(--muted-fg); }
+.comm-compare-num.you { color:var(--accent); }
+.comm-highlight { display:flex; align-items:center; gap:8px; background:rgba(0,82,255,0.05); border:1.5px solid rgba(0,82,255,0.14); border-radius:12px; padding:11px 14px; margin-top:4px; font-size:12px; font-weight:600; color:var(--accent); line-height:1.4; }
+
+/* ── NAV BAR ── */
+.nav { background:var(--card); border-top:1px solid var(--border); display:flex; align-items:center; padding:10px 0 22px; position:sticky; bottom:0; }
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; transition:opacity 0.15s; }
+.nav-item:hover { opacity:0.8; }
+.nav-icon-svg { width:26px; height:26px; display:flex; align-items:center; justify-content:center; }
+.nav-icon-svg svg { width:22px; height:22px; }
+.nav-lbl { font-size:10px; color:#B0B8C8; font-weight:500; }
+.nav-item.active .nav-lbl { color:var(--accent); font-weight:600; }
+
+/* ── MILESTONES SCREEN ── */
+.ms-topbar { background:var(--card); padding:10px 20px 14px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border); }
+.ms-back { width:30px; height:30px; border-radius:50%; background:var(--muted); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--accent); cursor:pointer; transition:background 0.15s; }
+.ms-back:hover { background:rgba(0,82,255,0.08); }
+.ms-title { font-family:'Calistoga',serif; font-size:20px; color:var(--fg); }
+.ms-sec { padding:14px 16px 0; }
+.ms-sec-lbl { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:500; color:var(--muted-fg); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px; }
+.ms-row { background:var(--card); border-radius:12px; border:1px solid var(--border); padding:13px 14px; display:flex; align-items:center; gap:12px; margin-bottom:7px; box-shadow:var(--shadow-sm); transition:transform 0.15s,box-shadow 0.15s; }
+.ms-row:hover { transform:translateY(-1px); box-shadow:var(--shadow-md); }
+.ms-row.earned { background:linear-gradient(135deg,rgba(13,122,94,0.07),rgba(13,122,94,0.02)); border-color:#b8e4d6; }
+.ms-row.locked { opacity:0.38; }
+.ms-ico { font-size:20px; width:26px; text-align:center; flex-shrink:0; }
+.ms-info { flex:1; }
+.ms-name { font-size:13px; font-weight:600; color:var(--fg); }
+.ms-desc { font-size:11px; color:var(--muted-fg); margin-top:1px; }
+.ms-prog-bg { height:4px; background:rgba(0,0,0,0.07); border-radius:3px; margin-top:7px; overflow:hidden; }
+.ms-prog-fill { height:100%; background:var(--grad); border-radius:3px; }
+.ms-prog-lbl { font-size:10px; color:var(--muted-fg); margin-top:3px; font-weight:500; }
+.ms-lock { width:20px; height:20px; border-radius:50%; background:var(--muted); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:10px; flex-shrink:0; }
+.check-ring { width:22px; height:22px; border-radius:50%; background:var(--grad); display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:var(--shadow-acc); }
+.check-ring svg { width:11px; height:11px; }
+.ms-pad { height:32px; }
+
+/* ── COMMUNITY SCREEN ── */
+.comm-hero { position:relative; height:170px; overflow:hidden; }
+.comm-bg { position:absolute; inset:0; background:radial-gradient(ellipse at 30% 50%,rgba(34,197,148,0.4) 0%,transparent 50%),radial-gradient(ellipse at 75% 30%,rgba(56,189,248,0.45) 0%,transparent 50%),linear-gradient(160deg,#0ea5e9 0%,#0052FF 50%,#0d9488 100%); animation:waterShift 8s ease-in-out infinite alternate; }
+.comm-content { position:absolute; inset:0; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; padding:16px 20px; }
+.comm-lbl { font-family:'JetBrains Mono',monospace; font-size:10px; color:rgba(255,255,255,0.6); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:4px; }
+.comm-num { font-family:'Calistoga',serif; font-size:36px; color:white; line-height:1; }
+.comm-sub { font-size:12px; color:rgba(255,255,255,0.75); margin-top:3px; }
+.contrib-card { background:var(--card); border-radius:14px; padding:16px; border:1px solid var(--border); box-shadow:var(--shadow-sm); }
+.contrib-city { font-size:12px; font-weight:500; color:var(--muted-fg); margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.contrib-dot { width:6px; height:6px; border-radius:50%; background:var(--grad); flex-shrink:0; }
+.contrib-pct-row { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+.contrib-pct { font-family:'Calistoga',serif; font-size:34px; line-height:1; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.contrib-pct-lbl { font-size:12px; color:var(--muted-fg); line-height:1.4; }
+.contrib-bar { height:5px; background:var(--muted); border-radius:3px; overflow:hidden; margin-bottom:10px; }
+.contrib-fill { height:100%; width:3.2%; background:var(--grad); border-radius:3px; }
+.contrib-note { font-size:12px; color:var(--muted-fg); line-height:1.6; }
+.contrib-note strong { color:var(--teal); font-weight:600; }
+.contrib-total { font-size:11px; color:var(--muted-fg); margin-top:10px; padding-top:10px; border-top:1px solid var(--border); opacity:0.7; }
+.compare-card { background:var(--card); border-radius:14px; padding:14px 16px; border:1px solid var(--border); box-shadow:var(--shadow-sm); margin-bottom:28px; }
+.compare-title { font-family:'Calistoga',serif; font-size:17px; color:var(--fg); margin-bottom:3px; }
+.compare-sub { font-size:11px; color:var(--muted-fg); margin-bottom:12px; }
+.cmp-row { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+.cmp-who { font-size:12px; color:var(--muted-fg); min-width:56px; font-weight:500; }
+.cmp-who.you { color:var(--accent); font-weight:600; }
+.cmp-bar { flex:1; height:7px; background:var(--muted); border-radius:4px; overflow:hidden; }
+.cmp-fill-you { height:100%; width:76%; background:var(--grad); border-radius:4px; }
+.cmp-fill-avg { height:100%; width:40%; background:#CBD5E1; border-radius:4px; }
+.cmp-n { font-size:12px; color:var(--muted-fg); min-width:20px; text-align:right; font-weight:600; }
+.cmp-n.you { color:var(--accent); }
+.cmp-hl { display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,rgba(0,82,255,0.07),rgba(77,124,255,0.03)); border:1px solid rgba(0,82,255,0.12); border-radius:10px; padding:10px 12px; margin-top:10px; font-size:12px; font-weight:500; color:var(--accent); }
+
+.spacer { height:16px; }
+.pad-b { height:28px; }
+
+* { scrollbar-width:none; }
+*::-webkit-scrollbar { display:none; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.screen > * { animation:fadeUp 0.3s ease both; }
+
+/* Count-up animation helper */
+.counting { transition:none; }
+</style>
+</head>
+<body>
+
+<div class="brand">my<span>mizu</span></div>
+
+<div class="phone">
+  <div class="notch-area"><div class="notch-pill"></div></div>
+
+  <!-- ══ DASHBOARD SCREEN ══ -->
+  <div class="screen" id="screenDash">
+
+    <div class="status">
+      <div class="status-t">23:32</div>
+      <div class="status-r">
+        <svg width="14" height="12" viewBox="0 0 14 12" fill="none"><rect x="1" y="4" width="2" height="8" rx="1" fill="currentColor" opacity="0.4"/><rect x="4" y="2.5" width="2" height="9.5" rx="1" fill="currentColor" opacity="0.6"/><rect x="7" y="1" width="2" height="11" rx="1" fill="currentColor" opacity="0.8"/><rect x="10" y="0" width="2" height="12" rx="1" fill="currentColor"/></svg>
+        <svg width="14" height="11" viewBox="0 0 14 11" fill="none"><path d="M7 2.5C9.5 2.5 11.7 3.6 13.2 5.3L14 4.4C12.2 2.4 9.7 1.1 7 1.1S1.8 2.4 0 4.4l.8.9C2.3 3.6 4.5 2.5 7 2.5z" fill="currentColor"/><path d="M7 5.5c1.5 0 2.9.6 3.9 1.6l.8-.9C10.4 5 8.8 4.2 7 4.2S3.6 5 2.3 6.2l.8.9C4.1 6.1 5.5 5.5 7 5.5z" fill="currentColor"/><circle cx="7" cy="9.5" r="1.5" fill="currentColor"/></svg>
+        <span style="font-size:11px;font-weight:600;">6</span>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="dash-header">
+      <div class="greeting">Good evening,<br>mymizu family</div>
+      <div class="header-right">
+        <button class="support-btn">Support us!</button>
+        <div class="header-icons">
+          <!-- Heart icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <!-- Bell icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Water hero -->
+    <div class="water-hero">
+      <div class="water-bg-sky"></div>
+      <div class="water-fill"></div>
+      <div class="water-shimmer"></div>
+
+      <!-- Falling drop -->
+      <div class="water-drop"></div>
+
+      <!-- Ripples on surface -->
+      <div class="ripple" style="width:40px;height:40px;bottom:55%;left:48%;animation-delay:0s;"></div>
+      <div class="ripple" style="width:30px;height:30px;bottom:55%;left:49%;animation-delay:1s;"></div>
+
+      <!-- Bubbles -->
+      <div class="bubble" style="width:5px;height:5px;left:22%;bottom:8%;animation-duration:4s;animation-delay:0.5s;"></div>
+      <div class="bubble" style="width:4px;height:4px;left:45%;bottom:12%;animation-duration:5s;animation-delay:1.2s;"></div>
+      <div class="bubble" style="width:6px;height:6px;left:68%;bottom:6%;animation-duration:4.5s;animation-delay:0.8s;"></div>
+      <div class="bubble" style="width:3px;height:3px;left:80%;bottom:15%;animation-duration:3.5s;animation-delay:2s;"></div>
+      <div class="bubble" style="width:5px;height:5px;left:35%;bottom:20%;animation-duration:5.5s;animation-delay:1.8s;"></div>
+
+      <!-- Centered content -->
+      <div class="hero-content-center">
+        <div class="hero-summary-label">Your impact summary</div>
+        <div class="hero-summary-sub">Based on all refills logged in your mymizu app since you joined</div>
+
+        <!-- Stats — no card border, centered -->
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-inline">
+              <div class="hero-stat-num" id="count-bottles">284</div>
+            </div>
+            <div class="hero-stat-name">Plastic bottles<br>saved</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-inline">
+              <div class="hero-stat-num" id="count-co2">5.7</div>
+              <div class="hero-stat-unit">kg</div>
+            </div>
+            <div class="hero-stat-name">CO₂ avoided</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-inline">
+              <div class="hero-stat-num" id="count-money">¥28k</div>
+            </div>
+            <div class="hero-stat-name">Money saved</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tooltip overlay -->
+      <div class="tooltip-overlay" id="tooltipOverlay" onclick="hideTooltip()">
+        <div class="tooltip-box" onclick="event.stopPropagation()">
+          <div class="tooltip-title" id="tooltipTitle"></div>
+          <div class="tooltip-body" id="tooltipBody"></div>
+          <button class="tooltip-close" onclick="hideTooltip()">Got it</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trend section -->
+    <div class="sec">
+      <div class="spacer"></div>
+      <div class="trend-section-title">Trend</div>
+      <div class="trend-section-desc">Track how your refill habits are changing over time. Select a content type and time period to explore your personal impact.</div>
+
+      <!-- Content filter — icon grid — BELOW chart -->
+
+      <!-- Trend card — gradient border, segmented control inside -->
+      <div class="trend-outer">
+        <div class="trend-card">
+
+          <!-- Segmented time control at top of chart -->
+          <div class="seg-control" id="segControl">
+            <button class="seg-btn" data-val="Day" onclick="selectTime(this)">Daily</button>
+            <button class="seg-btn" data-val="Week" onclick="selectTime(this)">Weekly</button>
+            <button class="seg-btn active" data-val="Month" onclick="selectTime(this)">Monthly</button>
+            <button class="seg-btn" data-val="Year" onclick="selectTime(this)">Annually</button>
+          </div>
+
+          <!-- Average only (single stat) -->
+          <div class="avg-stat">
+            <div class="avg-stat-left">
+              <div class="avg-lbl" id="avgLbl">Avg per month</div>
+              <div class="avg-inline">
+                <div class="avg-val" id="avgVal">36.8</div>
+                <div class="avg-unit" id="avgUnit">refills / month</div>
+              </div>
+              <div class="avg-range" id="avgRange">Mar 1 – Apr 7</div>
+            </div>
+            <div class="avg-qmark" onclick="showAvgTooltip()" id="avgQmark">?</div>
+          </div>
+
+          <!-- Scrollable chart -->
+          <!-- Chart area: sticky y-axis + scrollable line chart -->
+          <div class="chart-container-outer">
+            <div class="chart-scroll-outer" id="chartScrollOuter">
+              <div class="chart-wrap" id="chartWrap">
+                <canvas id="trendChart"></canvas>
+                <div class="chart-press-tip" id="pressTip"></div>
+              </div>
+            </div>
+            <!-- Sticky y-axis — fixed on the right, doesn't scroll -->
+            <div class="chart-yaxis-fixed">
+              <canvas id="yAxisChart"></canvas>
+            </div>
+          </div>
+          <div class="x-lbl" id="xLbl">Monthly</div>
+        </div>
+      </div>
+
+      <!-- Content grid — BELOW the chart -->
+      <div class="content-label" style="margin-top:14px;">Content</div>
+      <div class="content-grid" id="contentGrid">
+
+        <div class="content-chip" data-val="Plastic Saved" onclick="selectContent(this)">
+          <svg viewBox="0 0 256 256" fill="none" width="22" height="22"><path d="M245.66,42.34l-32-32a8,8,0,0,0-11.32,11.32l1.48,1.47L148.65,64.51l-38.22,7.65a8.05,8.05,0,0,0-4.09,2.18L23,157.66a24,24,0,0,0,0,33.94L64.4,233a24,24,0,0,0,33.94,0l83.32-83.31a8,8,0,0,0,2.18-4.09l7.65-38.22,41.38-55.17,1.47,1.48a8,8,0,0,0,11.32-11.32ZM81.37,224a7.94,7.94,0,0,1-5.65-2.34L34.34,180.28a8,8,0,0,1,0-11.31L40,163.31,92.69,216,87,221.66A8,8,0,0,1,81.37,224ZM177.6,99.2a7.92,7.92,0,0,0-1.44,3.23l-7.53,37.63L160,148.69,107.31,96l8.63-8.63,37.63-7.53a7.92,7.92,0,0,0,3.23-1.44l58.45-43.84,6.19,6.19Z" fill="#B0B8C8"/></svg>
+          <div class="content-chip-lbl">Plastic Bottles saved</div>
+        </div>
+
+        <div class="content-chip" data-val="CO2 Reduced" onclick="selectContent(this)">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M17 3C17 3 7 5 5 12c-1 3.5.5 7 3.5 8.5" stroke="#B0B8C8" stroke-width="1.8" stroke-linecap="round"/><path d="M5 12c0 0 4-7 12-9" stroke="#B0B8C8" stroke-width="1.8" stroke-linecap="round"/><path d="M5.5 20.5C7 18 9 15 12 14c3-1 6-0.5 8-2" stroke="#B0B8C8" stroke-width="1.8" stroke-linecap="round"/><path d="M17 3c0 0 1 5-1 9s-6 7-6 7" stroke="#B0B8C8" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <div class="content-chip-lbl">CO₂ reduced</div>
+        </div>
+
+        <div class="content-chip active" data-val="Refills" onclick="selectContent(this)">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 6 9 6 14a6 6 0 0012 0C18 9 12 2 12 2z" fill="#B0B8C8"/><circle cx="12" cy="14" r="2.5" fill="white" opacity="0.5"/></svg>
+          <div class="content-chip-lbl">Refills logged</div>
+        </div>
+
+        <div class="content-chip" data-val="Money Saved" onclick="selectContent(this)">
+          <svg viewBox="0 0 256 256" fill="none" width="22" height="22"><path d="M226,88.08c-.4-1-.82-2-1.25-3a87.93,87.93,0,0,0-30.17-37H216a8,8,0,0,0,0-16H112a88.12,88.12,0,0,0-87.72,81A32,32,0,0,0,0,144a8,8,0,0,0,16,0,16,16,0,0,1,8.57-14.16A87.69,87.69,0,0,0,46,178.22l12.56,35.16A16,16,0,0,0,73.64,224H86.36a16,16,0,0,0,15.07-10.62l1.92-5.38h57.3l1.92,5.38A16,16,0,0,0,177.64,224h12.72a16,16,0,0,0,15.07-10.62L221.64,168H224a24,24,0,0,0,24-24V112A24,24,0,0,0,226,88.08ZM152,72H112a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Zm28,56a12,12,0,1,1,12-12A12,12,0,0,1,180,128Z" fill="#B0B8C8"/></svg>
+          <div class="content-chip-lbl">Money saved</div>
+        </div>
+
+        <div class="content-chip" data-val="Spot Visited" onclick="selectContent(this)">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" fill="#B0B8C8"/><line x1="12" y1="11.5" x2="12" y2="18" stroke="#B0B8C8" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="12" cy="18.5" rx="4.5" ry="1.5" stroke="#B0B8C8" stroke-width="1.5" fill="none"/></svg>
+          <div class="content-chip-lbl">Spots visited</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Preview cards -->
+    <div class="sec" style="padding-bottom:0;">
+      <div class="spacer"></div>
+
+      <!-- Collective Impact card -->
+      <div class="preview-card" onclick="showScreen('screenCommunity')">
+        <div class="preview-header">
+          <div class="preview-header-left">
+            <div class="preview-header-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="white" viewBox="0 0 256 256"><path d="M200,152a31.84,31.84,0,0,0-19.53,6.68l-23.11-18A31.65,31.65,0,0,0,160,128c0-.74,0-1.48-.08-2.21l13.23-4.41A32,32,0,1,0,168,104c0,.74,0,1.48.08,2.21l-13.23,4.41A32,32,0,0,0,128,96a32.59,32.59,0,0,0-5.27.44L115.89,81A32,32,0,1,0,96,88a32.59,32.59,0,0,0,5.27-.44l6.84,15.4a31.92,31.92,0,0,0-8.57,39.64L73.83,165.44a32.06,32.06,0,1,0,10.63,12l25.71-22.84a31.91,31.91,0,0,0,37.36-1.24l23.11,18A31.65,31.65,0,0,0,168,184a32,32,0,1,0,32-32Zm0-64a16,16,0,1,1-16,16A16,16,0,0,1,200,88ZM80,56A16,16,0,1,1,96,72,16,16,0,0,1,80,56ZM56,208a16,16,0,1,1,16-16A16,16,0,0,1,56,208Zm144-8a16,16,0,1,1,16-16A16,16,0,0,1,200,200Z"/></svg></div>
+            <div class="preview-header-title">Collective Impact</div>
+          </div>
+          <div class="preview-see-all">See all ›</div>
+        </div>
+        <div class="comm-preview-body">
+          <div class="comm-compare-row">
+            <div class="comm-compare-who you">You</div>
+            <div class="comm-compare-bar"><div class="comm-compare-fill-you"></div></div>
+            <div class="comm-compare-num you">19</div>
+          </div>
+          <div class="comm-compare-row">
+            <div class="comm-compare-who">Avg user</div>
+            <div class="comm-compare-bar"><div class="comm-compare-fill-avg"></div></div>
+            <div class="comm-compare-num">10</div>
+          </div>
+          <div class="comm-highlight">You save 90% more bottles than the average mymizu users in Japan.</div>
+        </div>
+      </div>
+
+      <!-- Milestones card -->
+      <div class="preview-card" onclick="showScreen('screenMilestones')">
+        <div class="preview-header">
+          <div class="preview-header-left">
+            <div class="preview-header-icon"><svg viewBox="0 0 24 24" fill="none" width="24" height="24"><path d="M6 3h12v8a6 6 0 01-12 0V3z" fill="white" opacity="0.9"/><path d="M3 3h3v5a3 3 0 01-3 0V3zM21 3h-3v5a3 3 0 003 0V3z" fill="white" opacity="0.6"/><rect x="10" y="17" width="4" height="3" fill="white" opacity="0.8"/><rect x="7" y="20" width="10" height="2" rx="1" fill="white" opacity="0.8"/></svg></div>
+            <div class="preview-header-title">Milestones</div>
+          </div>
+          <div class="preview-see-all">See all ›</div>
+        </div>
+
+        <!-- Stats at top -->
+        <div class="ms-stat-row">
+          <div class="ms-stat-chip">
+            <div class="ms-stat-num">5</div>
+            <div class="ms-stat-lbl">Achieved</div>
+          </div>
+          <div class="ms-stat-chip">
+            <div class="ms-stat-num">3</div>
+            <div class="ms-stat-lbl">In progress</div>
+          </div>
+        </div>
+
+        <!-- Single in-progress milestone -->
+        <div class="ms-inprog-row">
+          <div class="ms-inprog-ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M6 3h12v8a6 6 0 01-12 0V3z" fill="#F5A623"/><path d="M3 3h3v5a3 3 0 01-3 0V3zM21 3h-3v5a3 3 0 003 0V3z" fill="#F5A623" opacity="0.6"/><rect x="10" y="17" width="4" height="3" fill="#F5A623"/><rect x="7" y="20" width="10" height="2" rx="1" fill="#F5A623"/></svg></div>
+          <div class="ms-inprog-info">
+            <div class="ms-inprog-name">Triple century</div>
+            <div class="ms-inprog-desc">Save 300 plastic bottles</div>
+            <div class="ms-inprog-bar-bg"><div class="ms-inprog-bar-fill" style="width:95%;"></div></div>
+            <div class="ms-inprog-count">284 / 300 bottles</div>
+          </div>
+          <div class="ms-inprog-pct">95%</div>
+        </div>
+      </div>
+    </div>
+    <div class="pad-b"></div>
+
+    <!-- Nav — display only, not clickable -->
+    <div class="nav" style="pointer-events:none;">
+      <div class="nav-item">
+        <div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="#B0B8C8" stroke-width="1.8"><rect x="3" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="11" width="7" height="10" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="3" width="7" height="10" rx="1.5"/></svg></div>
+        <div class="nav-lbl">Refill Tracker</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 5 10 5 15a7 7 0 0014 0C19 10 12 2 12 2z" fill="#B0B8C8"/><circle cx="12" cy="15" r="2.5" fill="white" opacity="0.5"/></svg></div>
+        <div class="nav-lbl">Refill Map</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="#B0B8C8" stroke-width="1.8"><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="6" r="2.5"/><path d="M1 20c0-2.8 2.2-5 5-5h4" stroke-linecap="round"/><path d="M23 20c0-2.8-2.2-5-5-5h-4" stroke-linecap="round"/><path d="M8 20c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke-linecap="round"/></svg></div>
+        <div class="nav-lbl">Community</div>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="#0052FF" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 17V12M12 17V8M16 17v-4" stroke-linecap="round"/></svg></div>
+        <div class="nav-lbl" style="color:var(--accent);">Dashboard</div>
+      </div>
+    </div>
+  </div><!-- end dash -->
+
+  <!-- ══ MILESTONES SCREEN ══ -->
+  <div class="screen" id="screenMilestones" style="display:none;">
+    <div class="status"><div class="status-t">23:32</div><div class="status-r"><span>●●●</span><span>🔋</span></div></div>
+    <div class="ms-topbar"><div class="ms-back" onclick="showScreen('screenDash')">←</div><div class="ms-title">All Milestones</div></div>
+    <div class="ms-sec">
+      <div class="ms-sec-lbl">Earned</div>
+      <div class="ms-row earned"><div class="ms-ico">💧</div><div class="ms-info"><div class="ms-name">First drop</div><div class="ms-desc">Logged your very first refill</div></div><div class="check-ring"><svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2.5"><polyline points="2,6 5,9 10,3"/></svg></div></div>
+      <div class="ms-row earned"><div class="ms-ico">🔥</div><div class="ms-info"><div class="ms-name">Week warrior</div><div class="ms-desc">7-day refill streak</div></div><div class="check-ring"><svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2.5"><polyline points="2,6 5,9 10,3"/></svg></div></div>
+      <div class="ms-row earned"><div class="ms-ico">🗺️</div><div class="ms-info"><div class="ms-name">Map maker</div><div class="ms-desc">Added your first refill spot</div></div><div class="check-ring"><svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2.5"><polyline points="2,6 5,9 10,3"/></svg></div></div>
+      <div class="ms-row earned"><div class="ms-ico">🌿</div><div class="ms-info"><div class="ms-name">Century saver</div><div class="ms-desc">100 plastic bottles saved</div></div><div class="check-ring"><svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2.5"><polyline points="2,6 5,9 10,3"/></svg></div></div>
+      <div class="ms-row earned"><div class="ms-ico">🤝</div><div class="ms-info"><div class="ms-name">Ripple effect</div><div class="ms-desc">Inspired 5 friends to start refilling</div></div><div class="check-ring"><svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2.5"><polyline points="2,6 5,9 10,3"/></svg></div></div>
+    </div>
+    <div class="ms-sec" style="margin-top:18px;">
+      <div class="ms-sec-lbl">In Progress</div>
+      <div class="ms-row"><div class="ms-ico">📅</div><div class="ms-info"><div class="ms-name">One year strong</div><div class="ms-desc">Reach your 1-year anniversary</div><div class="ms-prog-bg"><div class="ms-prog-fill" style="width:98%;"></div></div><div class="ms-prog-lbl">357 / 365 days</div></div><div class="ms-lock">🔒</div></div>
+      <div class="ms-row"><div class="ms-ico">🏆</div><div class="ms-info"><div class="ms-name">Triple century</div><div class="ms-desc">Save 300 plastic bottles</div><div class="ms-prog-bg"><div class="ms-prog-fill" style="width:95%;"></div></div><div class="ms-prog-lbl">284 / 300 bottles</div></div><div class="ms-lock">🔒</div></div>
+      <div class="ms-row"><div class="ms-ico">🌏</div><div class="ms-info"><div class="ms-name">Explorer</div><div class="ms-desc">Visit 30 unique refill spots</div><div class="ms-prog-bg"><div class="ms-prog-fill" style="width:77%;"></div></div><div class="ms-prog-lbl">23 / 30 spots</div></div><div class="ms-lock">🔒</div></div>
+    </div>
+    <div class="ms-sec" style="margin-top:18px;">
+      <div class="ms-sec-lbl">Locked</div>
+      <div class="ms-row locked"><div class="ms-ico">⚡</div><div class="ms-info"><div class="ms-name">30-day legend</div><div class="ms-desc">Maintain a 30-day streak</div></div><div class="ms-lock">🔒</div></div>
+      <div class="ms-row locked"><div class="ms-ico">🏙️</div><div class="ms-info"><div class="ms-name">City contributor</div><div class="ms-desc">5% of your neighborhood's monthly total</div></div><div class="ms-lock">🔒</div></div>
+      <div class="ms-row locked"><div class="ms-ico">🌊</div><div class="ms-info"><div class="ms-name">Wave maker</div><div class="ms-desc">Inspire 20 friends to start refilling</div></div><div class="ms-lock">🔒</div></div>
+    </div>
+    <div class="ms-pad"></div>
+    <div class="nav">
+      <div class="nav-item" onclick="showScreen('screenDash')"><div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="#B0B8C8" stroke-width="1.8"><rect x="3" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="11" width="7" height="10" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="3" width="7" height="10" rx="1.5"/></svg></div><div class="nav-lbl">Refill Tracker</div></div>
+      <div class="nav-item" onclick="showScreen('screenDash')"><div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 5 10 5 15a7 7 0 0014 0C19 10 12 2 12 2z" fill="#B0B8C8"/></svg></div><div class="nav-lbl">Refill Map</div></div>
+      <div class="nav-item" onclick="showScreen('screenCommunity')"><div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="#B0B8C8" stroke-width="1.8"><circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6h6c3.3 0 6 2.7 6 6" stroke-linecap="round"/></svg></div><div class="nav-lbl">Community</div></div>
+      <div class="nav-item active"><div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="#0052FF" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 17V12M12 17V8M16 17v-4" stroke-linecap="round"/></svg></div><div class="nav-lbl" style="color:var(--accent);">Dashboard</div></div>
+    </div>
+  </div>
+
+  <!-- ══ COMMUNITY SCREEN ══ -->
+  <div class="screen" id="screenCommunity" style="display:none;">
+    <div class="status"><div class="status-t">23:32</div><div class="status-r"><span>●●●</span><span>🔋</span></div></div>
+    <div class="ms-topbar"><div class="ms-back" onclick="showScreen('screenDash')">←</div><div class="ms-title">Collective Impact</div></div>
+    <div class="comm-hero">
+      <div class="comm-bg"></div>
+      <div class="wave"></div><div class="wave"></div>
+      <div class="comm-content">
+        <div class="comm-lbl">Together we've saved</div>
+        <div class="comm-num">885,959</div>
+        <div class="comm-sub">plastic bottles worldwide</div>
+      </div>
+    </div>
+    <div class="sec" style="margin-top:14px;">
+      <div class="ms-sec-lbl" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted-fg);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;">Neighborhood Contribution</div>
+      <div class="contrib-card">
+        <div class="contrib-city"><div class="contrib-dot"></div>Minato, Tokyo · March 2026</div>
+        <div class="contrib-pct-row"><div class="contrib-pct">3.2%</div><div class="contrib-pct-lbl">of your neighborhood's total impact</div></div>
+        <div class="contrib-bar"><div class="contrib-fill"></div></div>
+        <div class="contrib-note">Your 19 bottles are part of <strong>594 saved in Minato</strong> this month</div>
+        <div class="contrib-total">Tokyo total: 84,201 bottles saved</div>
+      </div>
+    </div>
+    <div class="sec" style="margin-top:14px;">
+      <div class="compare-card">
+        <div class="compare-title">How You Compare</div>
+        <div class="compare-sub">Bottles saved this month vs. average mymizu user</div>
+        <div class="cmp-row"><div class="cmp-who you">You</div><div class="cmp-bar"><div class="cmp-fill-you"></div></div><div class="cmp-n you">19</div></div>
+        <div class="cmp-row"><div class="cmp-who">Avg user</div><div class="cmp-bar"><div class="cmp-fill-avg"></div></div><div class="cmp-n">10</div></div>
+        <div class="cmp-hl">You save 90% more bottles than the average mymizu users in Japan.</div>
+      </div>
+    </div>
+    <!-- Nav — Dashboard active since this flows from dashboard -->
+    <div class="nav" style="pointer-events:none;">
+      <div class="nav-item"><div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="#B0B8C8" stroke-width="1.8"><rect x="3" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="11" width="7" height="10" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="3" width="7" height="10" rx="1.5"/></svg></div><div class="nav-lbl">Refill Tracker</div></div>
+      <div class="nav-item"><div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 5 10 5 15a7 7 0 0014 0C19 10 12 2 12 2z" fill="#B0B8C8"/></svg></div><div class="nav-lbl">Refill Map</div></div>
+      <div class="nav-item"><div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="#B0B8C8" stroke-width="1.8"><circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6h6c3.3 0 6 2.7 6 6" stroke-linecap="round"/></svg></div><div class="nav-lbl">Community</div></div>
+      <div class="nav-item active"><div class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="#0052FF" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 17V12M12 17V8M16 17v-4" stroke-linecap="round"/></svg></div><div class="nav-lbl" style="color:var(--accent);">Dashboard</div></div>
+    </div>
+  </div>
+
+</div><!-- end phone -->
+
+<script>
+// ── Screen nav ──
+function showScreen(id) {
+  ['screenDash','screenMilestones','screenCommunity'].forEach(s => document.getElementById(s).style.display = 'none');
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  el.scrollTop = 0;
+  if (id === 'screenDash') renderChart();
+}
+
+// ── Tooltip ──
+const TOOLTIPS = {
+  bottles: { title:'Plastic bottles saved', body:'The total number of single-use plastic bottles you\'ve avoided by refilling with mymizu since you joined. Each refill counts as one bottle saved.' },
+  co2:     { title:'CO₂ avoided', body:'The estimated CO₂ emissions you\'ve prevented by refilling instead of buying bottled water. Based on the full lifecycle emissions of a standard PET bottle.' },
+  money:   { title:'Money saved', body:'The total amount you\'ve saved by refilling for free instead of buying bottled water. Calculated at the average Japanese convenience store price of ¥100 per 500ml bottle.' }
+};
+function showTooltip(key) {
+  const t = TOOLTIPS[key];
+  document.getElementById('tooltipTitle').textContent = t.title;
+  document.getElementById('tooltipBody').textContent = t.body;
+  document.getElementById('tooltipOverlay').classList.add('show');
+}
+function hideTooltip() { document.getElementById('tooltipOverlay').classList.remove('show'); }
+
+function showAvgTooltip() {
+  const d = DATA[selContent][selTime];
+  const labels = { Day:'day', Week:'week', Month:'month', Year:'year' };
+  const period = labels[selTime] || 'month';
+  document.getElementById('tooltipTitle').textContent = 'What does this average mean?';
+  document.getElementById('tooltipBody').textContent =
+    'This is your personal average — the typical number of ' + selContent.toLowerCase() +
+    ' per ' + period + ' based on your entire mymizu history. ' +
+    'It helps you see whether your recent activity is above or below your usual pace.';
+  document.getElementById('tooltipOverlay').classList.add('show');
+}
+
+// ── DATA ──
+const COLORS   = { 'Refills':'#0052FF','Plastic Saved':'#1D9E75','Money Saved':'#BA7517','CO2 Reduced':'#3B6D11','Spot Visited':'#7F77DD' };
+const Y_LABELS = { 'Refills':'Refills','Plastic Saved':'Bottles','Money Saved':'¥','CO2 Reduced':'CO₂(g)','Spot Visited':'Spots' };
+const AVG_LABELS = { Day:'Avg per day', Week:'Avg per week', Month:'Avg per month', Year:'Avg per year' };
+const AVG_UNITS  = {
+  Day:  { 'Refills':'refills / day',   'Plastic Saved':'bottles / day', 'Money Saved':'¥ / day',   'CO2 Reduced':'g CO₂ / day',  'Spot Visited':'spots / day'  },
+  Week: { 'Refills':'refills / week',  'Plastic Saved':'bottles / week','Money Saved':'¥ / week',  'CO2 Reduced':'g CO₂ / week', 'Spot Visited':'spots / week' },
+  Month:{ 'Refills':'refills / month', 'Plastic Saved':'bottles / month','Money Saved':'¥ / month','CO2 Reduced':'g CO₂ / month','Spot Visited':'spots / month'},
+  Year: { 'Refills':'refills / month', 'Plastic Saved':'bottles / month','Money Saved':'¥ / month','CO2 Reduced':'g CO₂ / month','Spot Visited':'spots / month'}
+};
+const X_FOOTER = { Day:'Hourly', Week:'Daily', Month:'Weekly', Year:'Monthly' };
+const MULT = { 'Refills':1,'Plastic Saved':1,'Money Saved':100,'CO2 Reduced':26,'Spot Visited':0.5 };
+
+// seed-safe random (consistent between content switches)
+function rnd(seed, min, max) {
+  const x = Math.sin(seed + 1) * 10000;
+  return min + Math.round((x - Math.floor(x)) * (max - min));
+}
+
+// ── Build all labels + data upfront, current period LAST (rightmost) ──
+
+function buildDayData() {
+  // Today + previous 13 days (2 weeks history scrollable)
+  const hours = ['12am','1am','2am','3am','4am','5am','6am','7am','8am','9am','10am','11am',
+                 '12pm','1pm','2pm','3pm','4pm','5pm','6pm','7pm','8pm','9pm','10pm','11pm'];
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date();
+  const labels = [], data = [];
+  for (let d = 13; d >= 0; d--) {
+    const dt   = new Date(today); dt.setDate(dt.getDate() - d);
+    const name = d === 0 ? 'Today' : dayNames[dt.getDay()];
+    hours.forEach((h, hi) => {
+      labels.push(hi === 0 ? name + ' ' + h : h);
+      const pattern = [0,0,0,0,0,1,0,1,2,2,2,1,1,2,1,2,2,3,3,2,1,1,0,0];
+      data.push(Math.max(0, pattern[hi] + rnd(d * 24 + hi, -1, 1)));
+    });
+  }
+  return { labels, data };
+}
+
+function buildWeekData() {
+  // This week + previous 11 weeks (3 months history scrollable)
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const labels = [], data = [];
+  for (let w = 11; w >= 0; w--) {
+    days.forEach((day, di) => {
+      labels.push(w === 0 ? day : (di === 0 ? (w + 'w ago') : day));
+      data.push(rnd(w * 7 + di, 1, 5));
+    });
+  }
+  return { labels, data };
+}
+
+function buildMonthData() {
+  // Current month weeks so far + previous 11 months (1 year history scrollable)
+  const today    = new Date();
+  const curMonth = today.getMonth();
+  const curDay   = today.getDate();
+  const curWeek  = Math.ceil(curDay / 7);
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const labels = [], data = [];
+  const weekRanges = ['1–7', '8–14', '15–21', '22–28'];
+
+  function weekLabel(monthIdx, weekNum, isFirstOfMonth) {
+    const range = weekRanges[weekNum - 1] || (weekNum * 7 - 6) + '–' + (weekNum * 7);
+    return isFirstOfMonth ? monthNames[monthIdx] + ' ' + range : range;
+  }
+
+  // 11 previous full months
+  for (let m = 11; m >= 1; m--) {
+    const mi = ((curMonth - m) + 12) % 12;
+    for (let w = 1; w <= 4; w++) {
+      labels.push(weekLabel(mi, w, w === 1));
+      data.push(rnd(m * 10 + w, 5, 14));
+    }
+  }
+  // Current month weeks so far
+  for (let w = 1; w <= curWeek; w++) {
+    labels.push(weekLabel(curMonth, w, w === 1));
+    data.push(rnd(100 + w, 5, 14));
+  }
+  return { labels, data };
+}
+
+function buildYearData() {
+  // This year so far + previous 3 full years (history scrollable)
+  const today    = new Date();
+  const curYear  = today.getFullYear();
+  const curMonth = today.getMonth();
+  const months   = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const labels = [], data = [];
+
+  // 4 previous full years
+  for (let y = 4; y >= 1; y--) {
+    months.forEach((m, mi) => {
+      // Jan shows month name; year label handled by tick callback
+      labels.push(mi === 0 ? m + '|' + String(curYear - y) : m);
+      data.push(rnd(mi + (y * 20) + 50, 20, 55));
+    });
+  }
+  // This year so far
+  for (let mi = 0; mi <= curMonth; mi++) {
+    labels.push(mi === 0 ? months[mi] + '|' + String(curYear) : months[mi]);
+    data.push(rnd(mi + 200, 25, 60));
+  }
+  return { labels, data };
+}
+
+const RAW = {
+  Day:   buildDayData(),
+  Week:  buildWeekData(),
+  Month: buildMonthData(),
+  Year:  buildYearData()
+};
+
+// Current-period window sizes (what's visible without scrolling)
+const WINDOW_SZ = { Day: 24, Week: 7, Month: null /* dynamic */, Year: null };
+
+function getWindowSize(time) {
+  if (time === 'Day')  return 24;
+  if (time === 'Week') return 7;
+  if (time === 'Month') {
+    const today = new Date();
+    return Math.ceil(today.getDate() / 7); // weeks so far this month
+  }
+  if (time === 'Year') {
+    return new Date().getMonth() + 1; // months so far this year
+  }
+  return RAW[time].labels.length;
+}
+
+function getChartData() {
+  const raw  = RAW[selTime];
+  const mult = MULT[selContent] || 1;
+  const data = raw.data.map(v => Math.max(0, Math.round(v * mult)));
+  // avg = average of current window (rightmost points)
+  const win    = getWindowSize(selTime);
+  const recent = data.slice(-win);
+  const avg    = recent.reduce((a, b) => a + b, 0) / recent.length;
+  let avgStr;
+  if (selContent === 'Money Saved') avgStr = '¥' + Math.round(avg).toLocaleString();
+  else if (selContent === 'CO2 Reduced') avgStr = Math.round(avg) + 'g';
+  else avgStr = String(Math.round(avg));
+  return {
+    labels: raw.labels, data,
+    color:  COLORS[selContent],
+    yL:     Y_LABELS[selContent],
+    avg: avgStr, avgU: AVG_UNITS[selTime][selContent], avgL: AVG_LABELS[selTime],
+    xL: X_FOOTER[selTime]
+  };
+}
+
+let selTime = 'Month', selContent = 'Refills', chart = null;
+
+function selectContent(el) {
+  document.querySelectorAll('.content-chip').forEach(c => {
+    c.classList.remove('active');
+    c.querySelectorAll('path,circle,rect').forEach(p => {
+      const orig = p.dataset.origFill;
+      if (orig !== undefined) p.setAttribute('fill', orig);
+    });
+  });
+  el.classList.add('active');
+  selContent = el.dataset.val;
+  renderChart();
+}
+
+document.querySelectorAll('.content-chip svg path, .content-chip svg circle, .content-chip svg rect').forEach(p => {
+  p.dataset.origFill = p.getAttribute('fill') || '';
+});
+
+function selectTime(el) {
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selTime = el.dataset.val;
+  renderChart();
+}
+
+// ── Date range label ──
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function updateDateRange() {
+  const outerEl = document.getElementById('chartScrollOuter');
+  const raw = RAW[selTime];
+  if (!raw || !raw.labels || raw.labels.length === 0) return;
+
+  const pxPer    = PX_PER_PT[selTime];
+  const scrollL  = outerEl.scrollLeft;
+  const viewW    = outerEl.offsetWidth;
+
+  // Which label indices are visible?
+  const firstIdx = Math.max(0, Math.floor(scrollL / pxPer));
+  const lastIdx  = Math.min(raw.labels.length - 1, Math.floor((scrollL + viewW) / pxPer));
+
+  // ── Recalculate average from visible data points ──
+  const mult = MULT[selContent] || 1;
+  const visibleData = raw.data.slice(firstIdx, lastIdx + 1).map(v => Math.round(v * mult));
+  if (visibleData.length > 0) {
+    const avg = visibleData.reduce((a, b) => a + b, 0) / visibleData.length;
+    let avgStr;
+    if (selContent === 'Money Saved') avgStr = '¥' + Math.round(avg).toLocaleString();
+    else if (selContent === 'CO2 Reduced') avgStr = Math.round(avg) + 'g';
+    else avgStr = String(Math.round(avg));
+    document.getElementById('avgVal').textContent = avgStr;
+  }
+
+  const firstLbl = raw.labels[firstIdx] || '';
+  const lastLbl  = raw.labels[lastIdx]  || '';
+
+  // Strip pipe (year labels like "Jan|2026" → "Jan 2026")
+  const fmt = l => String(l).replace('|', ' ');
+
+  const today    = new Date();
+  const rangeEl  = document.getElementById('avgRange');
+  if (!rangeEl) return;
+
+  if (selTime === 'Day') {
+    // Show date for first visible day block
+    const dayIdx   = Math.floor(firstIdx / 24);
+    const totalDays = Math.floor(raw.labels.length / 24);
+    const daysAgo  = totalDays - 1 - dayIdx;
+    const dt       = new Date(today);
+    dt.setDate(dt.getDate() - daysAgo);
+    const startLbl = fmt(firstLbl).split(' ')[1] || fmt(firstLbl); // hour part
+    const endLbl   = fmt(lastLbl).split(' ').pop();
+    const dayName  = daysAgo === 0 ? 'Today' : dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    rangeEl.textContent = dayName + '  ·  ' + startLbl + ' – ' + endLbl;
+
+  } else if (selTime === 'Week') {
+    rangeEl.textContent = fmt(firstLbl) + ' – ' + fmt(lastLbl);
+
+  } else if (selTime === 'Month') {
+    // Find the month name for firstIdx and lastIdx by scanning backwards
+    // Labels: "Mar 1–7", "8–14", "15–21", "22–28", "Apr 1–7", ...
+    // Month name only appears on the first week of each month
+    function getMonthForIdx(idx) {
+      for (let i = idx; i >= 0; i--) {
+        const lbl = String(raw.labels[i] || '');
+        const m = lbl.match(/^([A-Za-z]+)\s/);
+        if (m) return m[1];
+      }
+      return '';
+    }
+    function getDateRange(lbl) {
+      // Strip month name prefix if present, return just the date range
+      return String(lbl).replace(/^[A-Za-z]+\s/, '').trim();
+    }
+
+    const startMonth = getMonthForIdx(firstIdx);
+    const endMonth   = getMonthForIdx(lastIdx);
+    const startDates = getDateRange(raw.labels[firstIdx]);
+    const endDates   = getDateRange(raw.labels[lastIdx]);
+
+    const startStr = startMonth + ' ' + startDates.split('–')[0].trim();
+    const endStr   = (endMonth !== startMonth ? endMonth + ' ' : '') + (endDates.split('–')[1] || endDates).trim();
+    rangeEl.textContent = startStr + ' – ' + endStr;
+
+  } else if (selTime === 'Year') {
+    // Labels: "Jan|2025", "Feb", "Mar"... scan backwards to find year anchor
+    function getYearForIdx(idx) {
+      for (let i = idx; i >= 0; i--) {
+        const lbl = String(raw.labels[i] || '');
+        if (lbl.includes('|')) return lbl.split('|')[1]; // e.g. "2025"
+      }
+      return '';
+    }
+    function getMonthForYearIdx(idx) {
+      const lbl = String(raw.labels[idx] || '');
+      return lbl.includes('|') ? lbl.split('|')[0] : lbl; // just "Jan", "Feb" etc
+    }
+
+    const startYear  = getYearForIdx(firstIdx);
+    const endYear    = getYearForIdx(lastIdx);
+    const startMonth = getMonthForYearIdx(firstIdx);
+    const endMonth   = getMonthForYearIdx(lastIdx);
+
+    const startStr = startMonth + ' ' + startYear;
+    const endStr   = endMonth + (endYear !== startYear ? ' ' + endYear : '');
+    rangeEl.textContent = startStr + ' – ' + endStr;
+  }
+}
+
+// ── Press state — touch/mousedown only ──
+let pressActive = false;
+let pressHandlers = null; // store handlers so we can remove them on re-render
+
+function attachPressEvents(canvas, chartInst, d) {
+  const tip = document.getElementById('pressTip');
+
+  // Remove previous listeners if they exist
+  if (pressHandlers) {
+    canvas.removeEventListener('touchstart',  pressHandlers.ts);
+    canvas.removeEventListener('touchmove',   pressHandlers.tm);
+    canvas.removeEventListener('touchend',    pressHandlers.te);
+    canvas.removeEventListener('touchcancel', pressHandlers.tc);
+    canvas.removeEventListener('mousedown',   pressHandlers.md);
+    canvas.removeEventListener('mousemove',   pressHandlers.mm);
+    canvas.removeEventListener('mouseup',     pressHandlers.mu);
+    canvas.removeEventListener('mouseleave',  pressHandlers.ml);
+    pressHandlers = null;
+  }
+
+  function showTip(clientX, clientY) {
+    if (!pressActive) return;
+    try {
+      const rect    = canvas.getBoundingClientRect();
+      const scaleX  = canvas.width  / rect.width;
+      const scaleY  = canvas.height / rect.height;
+      const offsetX = (clientX - rect.left) * scaleX;
+
+      const meta = chartInst.getDatasetMeta(0);
+      if (!meta || !meta.data || meta.data.length === 0) return;
+
+      // Find nearest point by x distance
+      let closestIdx = 0, closestDist = Infinity;
+      meta.data.forEach((pt, i) => {
+        const dist = Math.abs(pt.x - offsetX);
+        if (dist < closestDist) { closestDist = dist; closestIdx = i; }
+      });
+
+      const pt  = meta.data[closestIdx];
+      const val = d.data[closestIdx];
+      const lbl = d.labels[closestIdx] || '';
+
+      tip.textContent = lbl + ': ' + val + ' ' + d.yL;
+      tip.style.left  = (pt.x / scaleX) + 'px';
+      tip.style.top   = (pt.y / scaleY - 36) + 'px';
+      tip.classList.add('visible');
+    } catch(e) { /* chart not ready */ }
+  }
+
+  function endPress() {
+    pressActive = false;
+    tip.classList.remove('visible');
+  }
+
+  // Named handlers so they can be removed next render
+  pressHandlers = {
+    ts: e => { e.preventDefault(); pressActive = true;  showTip(e.touches[0].clientX, e.touches[0].clientY); },
+    tm: e => { e.preventDefault(); showTip(e.touches[0].clientX, e.touches[0].clientY); },
+    te: endPress,
+    tc: endPress,
+    md: e => { pressActive = true; showTip(e.clientX, e.clientY); },
+    mm: e => { if (pressActive) showTip(e.clientX, e.clientY); },
+    mu: endPress,
+    ml: endPress
+  };
+
+  canvas.addEventListener('touchstart',  pressHandlers.ts, { passive: false });
+  canvas.addEventListener('touchmove',   pressHandlers.tm, { passive: false });
+  canvas.addEventListener('touchend',    pressHandlers.te);
+  canvas.addEventListener('touchcancel', pressHandlers.tc);
+  canvas.addEventListener('mousedown',   pressHandlers.md);
+  canvas.addEventListener('mousemove',   pressHandlers.mm);
+  canvas.addEventListener('mouseup',     pressHandlers.mu);
+  canvas.addEventListener('mouseleave',  pressHandlers.ml);
+}
+
+// pixels per data point per time segment
+const PX_PER_PT = { Day:13, Week:40, Month:64, Year:46 };
+
+function renderChart() {
+  const d = getChartData();
+  document.getElementById('avgLbl').textContent  = d.avgL;
+  document.getElementById('avgVal').textContent  = d.avg;
+  document.getElementById('avgUnit').textContent = d.avgU;
+  document.getElementById('xLbl').textContent    = d.xL;
+
+  const outerEl    = document.getElementById('chartScrollOuter');
+  const wrapEl     = document.getElementById('chartWrap');
+  const containerW = outerEl.offsetWidth || 310;
+  const CHART_H    = 160;
+
+  // Pre-calculate shared y scale — used by both main chart and sticky y-axis
+  const dataMin = Math.min(...d.data);
+  const dataMax = Math.max(...d.data);
+  const yPad    = (dataMax - dataMin) * 0.15 || 2;
+  const yMin    = dataMin - yPad;
+  const yMax    = dataMax + yPad;
+
+  // Total chart width — enough px for all points
+  const totalW = Math.max(containerW, d.labels.length * PX_PER_PT[selTime]);
+
+  // 1. Destroy old chart first
+  if (chart) { chart.destroy(); chart = null; }
+  if (window.yAxisChartInst) { window.yAxisChartInst.destroy(); window.yAxisChartInst = null; }
+
+  // Setup y-axis canvas (rendered inside afterLayout once main chart plots)
+  const yCanvas = document.getElementById('yAxisChart');
+  // yCanvas setup
+  yCanvas.width  = 46;
+  yCanvas.height = 146;
+  yCanvas.style.width  = '46px';
+  yCanvas.style.height = '146px';
+
+  // 2. Size the wrapper and canvas AFTER destroy so Chart.js gets correct dimensions
+  wrapEl.style.width  = totalW + 'px';
+  wrapEl.style.height = CHART_H + 'px';
+
+  const canvas  = document.getElementById('trendChart');
+  canvas.width  = totalW;    // must set attribute (not just style) for responsive:false
+  canvas.height = CHART_H;
+  canvas.style.width  = totalW + 'px';
+  canvas.style.height = CHART_H + 'px';
+
+  // Register the grid-line plugin inline (Chart.js 4 correct pattern)
+  const manualGridPlugin = {
+    id: 'manualGrid',
+    afterDraw(ch) {
+      if (!ch.chartArea) return;
+      const ctx  = ch.ctx;
+      const top  = ch.chartArea.top;
+      const bot  = ch.chartArea.bottom;
+      const xMin = ch.chartArea.left;
+      const xMax = ch.chartArea.right;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0,0,0,0.07)';
+      ctx.lineWidth   = 1;
+      for (let i = 0; i <= 4; i++) {
+        const yPx = Math.round(bot - (i / 4) * (bot - top)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(xMin, yPx);
+        ctx.lineTo(xMax, yPx);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  };
+
+  chart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        data: d.data,
+        borderColor: d.color,
+        backgroundColor: d.color + '18',
+        borderWidth: 3,
+        pointBackgroundColor: d.color,
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 5,
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: false,
+      maintainAspectRatio: false,
+      events: [],
+      plugins: {
+        legend:{ display:false },
+        tooltip:{ enabled:false }
+      },
+      // Inline plugin — runs after main chart renders, builds y-axis with exact same plot area
+      layout: { padding: { right: 4, left: 4 } },
+      scales: {
+        x: {
+          grid: { display:false },
+          border: { display:false },
+          ticks: {
+            color:'#94A3B8',
+            font:{ size: selTime === 'Month' ? 9 : 11, family:'Inter', weight:'500' },
+            maxRotation: 0,
+            autoSkip: false,
+            callback: function(val, idx, ticks) {
+              if (selTime === 'Day') {
+                const posInDay = idx % 24;
+                const shown = { 6:'6am', 12:'12pm', 18:'6pm', 23:'12am' };
+                return shown[posInDay] !== undefined ? shown[posInDay] : '';
+              }
+              if (selTime === 'Year') {
+                const lbl = this.getLabelForValue(val);
+                if (lbl && lbl.includes('|')) return lbl.split('|');
+                return lbl;
+              }
+              return this.getLabelForValue(val);
+            }
+          }
+        },
+        y: {
+          display: false
+        }
+      }
+    },
+    plugins: [manualGridPlugin]
+  });
+
+  // ── Draw sticky y-axis labels to match manual grid lines exactly ──
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (!chart || !chart.chartArea) return;
+      const ca = chart.chartArea;
+
+      if (window.yAxisChartInst) { window.yAxisChartInst.destroy(); window.yAxisChartInst = null; }
+
+      const dpr = window.devicePixelRatio || 1;
+      const W   = 46;
+      const H   = CHART_H;
+      yCanvas.width  = W * dpr;
+      yCanvas.height = H * dpr;
+      yCanvas.style.width  = W + 'px';
+      yCanvas.style.height = H + 'px';
+
+      const ctx = yCanvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      // Unit label — positioned above the top grid line with clear gap
+      ctx.font         = '500 9px Inter, system-ui, sans-serif';
+      ctx.fillStyle    = '#94A3B8';
+      ctx.textAlign    = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(d.yL, W - 3, ca.top - 2);
+
+      // Tick labels — whole integers only, same linear mapping as grid lines
+      ctx.font         = '500 10px Inter, system-ui, sans-serif';
+      ctx.textBaseline = 'middle';
+      const range = yMax - yMin;
+      const step  = range / 4;
+      for (let i = 0; i <= 4; i++) {
+        const val = yMin + step * i;
+        const yPx = Math.round(ca.bottom - (i / 4) * (ca.bottom - ca.top));
+        ctx.fillText(String(Math.round(val)), W - 3, yPx);
+      }
+    });
+  });
+
+  // Scroll AFTER chart has fully painted
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const totalPts = d.labels.length;
+      if (selTime === 'Day') {
+        // Scroll to start of today (last 24 points)
+        const todayStart = totalPts - 24;
+        outerEl.scrollLeft = todayStart * PX_PER_PT['Day'];
+      } else if (selTime === 'Week') {
+        // Scroll to start of this week (last 7 points)
+        const thisWeekStart = totalPts - 7;
+        outerEl.scrollLeft = thisWeekStart * PX_PER_PT['Week'];
+      } else if (selTime === 'Month') {
+        // Scroll to start of current month
+        const curWeeksShown = getWindowSize('Month');
+        const thisMonthStart = totalPts - curWeeksShown;
+        outerEl.scrollLeft = thisMonthStart * PX_PER_PT['Month'];
+      } else if (selTime === 'Year') {
+        // Show most recent month at right edge — scroll left to see older months
+        outerEl.scrollLeft = outerEl.scrollWidth;
+      }
+    });
+  });
+
+  attachPressEvents(canvas, chart, d);
+
+  // Update date range on scroll
+  const outerEl2 = document.getElementById('chartScrollOuter');
+  outerEl2.onscroll = () => updateDateRange();
+  // Initial range after scroll settles
+  setTimeout(updateDateRange, 120);
+}
+
+// ── Count-up animation for hero stats ──
+function countUp(el, target, duration, prefix, suffix) {
+  const start = performance.now();
+  const isFloat = String(target).includes('.');
+  function step(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const val = isFloat ? (target * ease).toFixed(1) : Math.round(target * ease);
+    el.textContent = prefix + val + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = prefix + target + suffix;
+  }
+  requestAnimationFrame(step);
+}
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    countUp(document.getElementById('count-bottles'), 284, 1500, '', '');
+    countUp(document.getElementById('count-co2'), 5.7, 1500, '', '');
+    countUp(document.getElementById('count-money'), 28, 1500, '¥', 'k');
+  }, 400);
+  renderChart();
+});
+</script>
+</body>
+</html>
